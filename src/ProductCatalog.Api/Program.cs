@@ -15,11 +15,14 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 // Auto-création de la base de données au démarrage
-using (var scope = app.Services.CreateScope())
+if (!app.Environment.IsEnvironment("Testing"))
 {
-var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-// Attend que la base soit disponible et crée le schéma
-db.Database.EnsureCreated();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        // Attend que la base soit disponible et crée le schéma
+        db.Database.EnsureCreated();
+    }
 }
 // 1. Endpoint d'observabilité / Healthcheck applicatif (Measurement- CALMS)
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy",timestamp = DateTime.UtcNow })).WithName("HealthCheck");
@@ -56,3 +59,4 @@ app.MapGet("/api/get-product/{id:int}", async (int id, AppDbContext db) =>
 app.Run();
 // Action de Suppression ajoutée par mon collaborateur Moez :)
 // Test des pull requests !!! par Moez :D
+public partial class Program { }
